@@ -1,0 +1,15 @@
+{
+  "name": "periscopiq-godot",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "Zero-ID product analytics plugin for Godot (GDScript).",
+  "files": [
+    "addons",
+    "examples",
+    "project.godot",
+    "README.md",
+    "LICENSE",
+    "AGENTS.md",
+    "llms.txt"
+  ]
+}

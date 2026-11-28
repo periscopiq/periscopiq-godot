@@ -1,0 +1,50 @@
+{
+  "$comment": "Input for scripts/generate-sdk-agent-guide.mjs. Do not edit generated AGENTS.md or llms.txt.",
+  "sdk": "godot",
+  "title": "PeriscopIQ Godot SDK (periscopiq-godot)",
+  "platform": "Godot / GDScript",
+  "package": "periscopiq-godot",
+  "summary": "Zero-ID Godot addon with bounded volatile batching and static level, progression and funnel helpers.",
+  "language": "gdscript",
+  "privacyModes": ["zero_id"],
+  "install": {
+    "commands": [
+      "Copy addons/periscopiq into the project and enable the PeriscopIQ editor plugin."
+    ],
+    "notes": [
+      "The app ID and write-only ingest key must come from the app owner; never commit real credentials.",
+      "The Godot engine is needed to run the GDScript conformance script and sample project.",
+      "The SDK keeps events in memory only and does not read files, preferences or device identifiers."
+    ]
+  },
+  "configure": {
+    "function": "PeriscopIQ.configure",
+    "snippet": "var analytics := PeriscopIQ.new()\nvar result := analytics.configure({\n    \"app_id\": \"app_YOUR_APP_ID\",\n    \"ingest_key\": \"YOUR_PUBLIC_INGEST_KEY\",\n    \"app_version\": \"1.0.0\",\n    \"platform\": \"other\",\n    \"os_major\": 0,\n    \"device_class\": \"desktop\",\n    \"locale\": \"en-US\",\n    \"environment\": \"debug\"\n}, self)\nassert(result == OK)",
+    "options": [
+      ["app_id", "Required. App ID supplied by the app owner."],
+      ["ingest_key", "Required. Write-only key supplied by the app owner."],
+      ["app_version", "Required. Semantic app version."],
+      ["platform", "Required coarse wire-schema platform value supplied by the app."],
+      ["os_major", "Coarse OS major version only; use 0 when unavailable."],
+      ["device_class", "Required coarse schema device class."],
+      ["locale", "Required BCP 47 locale."],
+      ["flush_interval_seconds", "Optional flush interval from 1 to 600 seconds; defaults to 30."],
+      ["environment", "`production` (default), `testflight` or `debug`."]
+    ],
+    "notes": [
+      "Call flush when the app backgrounds and close at teardown.",
+      "Use the `transport` option only for tests; debug is capture-only and does not send."
+    ]
+  },
+  "methods": ["configure", "view", "feature", "event", "value", "info", "flush", "optOut", "optIn"],
+  "extras": [
+    "Use level_view for a static level view, progression for a feature, and funnel_step for a static funnel event.",
+    "Never use player IDs, level instance IDs, free text or runtime-generated values."
+  ],
+  "exampleCode": "analytics.level_view(\"game.level.one\")\nanalytics.progression(\"tutorial.completed\")\nanalytics.funnel_step(\"onboarding\", \"complete\")\nawait analytics.flush()",
+  "examplePlan": {
+    "description": "A Godot game with static level and progression events.",
+    "setup": "var analytics = PeriscopIQ.new()",
+    "events": []
+  }
+}
