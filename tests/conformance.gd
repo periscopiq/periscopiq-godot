@@ -1,6 +1,6 @@
 extends SceneTree
 
-const FIXTURE_PATH := "res://../../packages/conformance/scenarios.json"
+const FIXTURE_PATH := "res://conformance/scenarios.json"
 const PeriscopIQScript = preload("res://addons/periscopiq/periscopiq.gd")
 
 func _initialize() -> void:

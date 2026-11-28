@@ -1,5 +1,5 @@
 {
-  "$comment": "Input for scripts/generate-sdk-agent-guide.mjs. Do not edit generated AGENTS.md or llms.txt.",
+  "$comment": "Source data for the SDK integration guide in AGENTS.md.",
   "sdk": "godot",
   "title": "PeriscopIQ Godot SDK (periscopiq-godot)",
   "platform": "Godot / GDScript",
