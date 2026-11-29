@@ -2,7 +2,8 @@
 
 PeriscopIQ is privacy-first app analytics. The platform uses Zero-ID by default and offers
 Anonymous Cohort mode for apps where it is enabled; this Godot SDK currently supports Zero-ID
-only. It buffers events in memory and does not persist them to disk or read device identifiers.
+only. It buffers events in memory and does not persist device state, read device identifiers, or
+read or derive data from IP addresses.
 
 ## Install
 
@@ -20,7 +21,10 @@ real credentials.
 
 ## Usage
 
-Create a `PeriscopIQ` client, configure it with coarse app context, and record static event names:
+Create a `PeriscopIQ` client, configure it with coarse app context, and record static event names.
+Pass the platform locale when available; the SDK keeps only its language and ISO alpha-2 region
+(including script-aware forms such as `zh_Hans_CN`). If the locale has no region, the payload omits
+it so the server can use Cloudflare `cf.country`.
 
 ```gdscript
 var analytics := PeriscopIQ.new()
@@ -33,7 +37,7 @@ func _ready() -> void:
 		"platform": "other",
 		"os_major": 0,
 		"device_class": "other",
-		"locale": "und",
+		"locale": OS.get_locale(),
 		"environment": "debug"
 	}, self)
 	if result != OK:
@@ -49,7 +53,7 @@ func _ready() -> void:
 Use static names and bounded, non-identifying parameters. Do not send personal data, IDs, free text,
 or runtime-generated values. `environment: "debug"` sends test traffic; setting `debug: true`
 instead captures events locally and sends nothing. Call `flush()` when the app backgrounds and
-close the client at teardown.
+`close()` at teardown. Opt-out state is held only in memory by the SDK.
 
 ## Development
 
@@ -70,10 +74,10 @@ Documentation: https://docs.periscopiq.com
 The following is a draft for this SDK's contribution only; app developers must account for their
 app's complete data practices.
 
-- **Apple:** Product Interaction (and Diagnostics only when enabled); Not Linked; not used for
-  tracking; no ATT (App Tracking Transparency).
-- **Google Play:** App activity → App interactions (and Diagnostics when enabled); collected, not
-  shared.
+- **Apple:** Product Interaction; Diagnostics only when enabled; **Not Linked to You**; **Not used
+  for tracking**.
+- **Google Play:** **App interactions**; diagnostics only when enabled; data is **not shared**;
+  **no identifiers** are collected.
 
 See [PeriscopIQ privacy labels](https://docs.periscopiq.com/privacy/privacy-labels/) and
 [Google Play data safety](https://docs.periscopiq.com/privacy/google-play-data-safety/).

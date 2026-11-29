@@ -14,12 +14,12 @@
     "notes": [
       "The app ID and write-only ingest key must come from the app owner; never commit real credentials.",
       "The Godot engine is needed to run the GDScript conformance script and sample project.",
-      "The SDK keeps events in memory only and does not read files, preferences or device identifiers."
+      "The SDK keeps events in memory only and does not read device identifiers or IP-derived data."
     ]
   },
   "configure": {
     "function": "PeriscopIQ.configure",
-    "snippet": "var analytics := PeriscopIQ.new()\nvar result := analytics.configure({\n    \"app_id\": \"app_YOUR_APP_ID\",\n    \"ingest_key\": \"YOUR_PUBLIC_INGEST_KEY\",\n    \"app_version\": \"1.0.0\",\n    \"platform\": \"other\",\n    \"os_major\": 0,\n    \"device_class\": \"desktop\",\n    \"locale\": \"en-US\",\n    \"environment\": \"debug\"\n}, self)\nassert(result == OK)",
+    "snippet": "var analytics := PeriscopIQ.new()\nvar result := analytics.configure({\n    \"app_id\": \"app_YOUR_APP_ID\",\n    \"ingest_key\": \"YOUR_PUBLIC_INGEST_KEY\",\n    \"app_version\": \"1.0.0\",\n    \"platform\": \"other\",\n    \"os_major\": 0,\n        \"device_class\": \"other\",\n    \"locale\": OS.get_locale(),\n    \"environment\": \"debug\"\n}, self)\nassert(result == OK)",
     "options": [
       ["app_id", "Required. App ID supplied by the app owner."],
       ["ingest_key", "Required. Write-only key supplied by the app owner."],
@@ -27,16 +27,25 @@
       ["platform", "Required coarse wire-schema platform value supplied by the app."],
       ["os_major", "Coarse OS major version only; use 0 when unavailable."],
       ["device_class", "Required coarse schema device class."],
-      ["locale", "Required BCP 47 locale."],
+      ["locale", "Optional device locale; only language and alpha-2 region are sent. If no region is present, it is omitted."],
+      ["endpoint", "Optional HTTPS ingest URL; defaults to the PeriscopIQ ingest URL."],
+      ["batch_size", "Optional events per batch from 1 to 100; defaults to 25."],
       ["flush_interval_seconds", "Optional flush interval from 1 to 600 seconds; defaults to 30."],
-      ["environment", "`production` (default), `testflight` or `debug`."]
+      ["environment", "`production` (default), `testflight` or `debug`."],
+      ["debug", "Optional boolean; capture locally without sending when true."]
     ],
     "notes": [
-      "Call flush when the app backgrounds and close at teardown.",
+      "Configure once with an owner inside the scene tree; await flush when the app backgrounds and close at teardown.",
+      "Locale normalization is script-aware; when no region is present the server can use Cloudflare cf.country.",
       "Use the `transport` option only for tests; debug is capture-only and does not send."
     ]
   },
-  "methods": ["configure", "view", "feature", "event", "value", "info", "flush", "optOut", "optIn"],
+  "methods": [
+    "configure(options, owner)", "view(name, params = {})", "feature(name, params = {})",
+    "event(name, params = {})", "value(name, amount, unit = \"\", params = {})",
+    "info(name, value)", "level_view(name)", "progression(name)", "funnel_step(funnel, step)",
+    "flush", "opt_out", "opt_in", "close"
+  ],
   "extras": [
     "Use level_view for a static level view, progression for a feature, and funnel_step for a static funnel event.",
     "Never use player IDs, level instance IDs, free text or runtime-generated values."

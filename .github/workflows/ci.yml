@@ -10,7 +10,11 @@ permissions:
 
 jobs:
   godot:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -21,5 +25,9 @@ jobs:
           include-templates: false
       - name: Build and import project
         run: godot --headless --editor --path . --quit
+      - name: Run storage-free guard tests
+        run: python3 -m unittest discover -s tests -p 'test_*.py'
+      - name: Run storage-free source guard
+        run: python3 scripts/check_storage_free.py
       - name: Run conformance tests
         run: godot --headless --path . --script res://tests/conformance.gd

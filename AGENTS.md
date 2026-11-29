@@ -31,8 +31,8 @@ var result := analytics.configure({
     "app_version": "1.0.0",
     "platform": "other",
     "os_major": 0,
-    "device_class": "desktop",
-    "locale": "en-US",
+    "device_class": "other",
+    "locale": OS.get_locale(),
     "environment": "debug"
 }, self)
 assert(result == OK)
@@ -40,36 +40,47 @@ assert(result == OK)
 
 Options:
 
-| Option                   | Meaning                                                         |
-| ------------------------ | --------------------------------------------------------------- |
-| `app_id`                 | Required. App ID supplied by the app owner.                     |
-| `ingest_key`             | Required. Write-only key supplied by the app owner.             |
-| `app_version`            | Required. Semantic app version.                                 |
-| `platform`               | Required coarse wire-schema platform value supplied by the app. |
-| `os_major`               | Coarse OS major version only; use 0 when unavailable.           |
-| `device_class`           | Required coarse schema device class.                            |
-| `locale`                 | Required BCP 47 locale.                                         |
-| `flush_interval_seconds` | Optional flush interval from 1 to 600 seconds; defaults to 30.  |
-| `environment`            | `production` (default), `testflight` or `debug`.                |
+| Option                   | Meaning                                                               |
+| ------------------------ | --------------------------------------------------------------------- |
+| `app_id`                 | Required. App ID supplied by the app owner.                           |
+| `ingest_key`             | Required. Write-only key supplied by the app owner.                   |
+| `app_version`            | Required. Semantic app version.                                       |
+| `platform`               | Required coarse wire-schema platform value supplied by the app.       |
+| `os_major`               | Coarse OS major version only; use 0 when unavailable.                 |
+| `device_class`           | Required coarse schema device class.                                 |
+| `locale`                 | Optional device locale; only language and alpha-2 region are sent.    |
+| `endpoint`               | Optional HTTPS ingest URL; defaults to the PeriscopIQ ingest URL.     |
+| `batch_size`             | Optional events per batch, from 1 to 100; defaults to 25.             |
+| `flush_interval_seconds` | Optional flush interval from 1 to 600 seconds; defaults to 30.        |
+| `environment`            | `production` (default), `testflight` or `debug`.                      |
+| `debug`                  | Optional boolean; capture locally without sending when true.          |
 
-- Call flush when the app backgrounds and close at teardown.
+- Configure each client once, with an owner node already inside the scene tree.
+- Call `await flush()` when the app backgrounds and `close()` at teardown.
+- Call SDK methods only from Godot's main thread.
 - Use the `transport` option only for tests; debug is capture-only and does not send.
+- Locale normalization is script-aware (for example `zh_Hans_CN` becomes `zh-CN`). If no valid
+  alpha-2 region is present, `locale` is omitted so the server can use Cloudflare `cf.country`;
+  the SDK never derives region from IP data.
 
 ## 4. Public methods
 
 The method surface below describes the public Godot SDK API.
 
-| Method                         | Description                                                                                   |
-| ------------------------------ | --------------------------------------------------------------------------------------------- |
-| `configure(options)`           | Configure the SDK for an app. Called once at app start (or at most once per app-id lifetime). |
-| `view(name, options?)`         | Send a `view` event.                                                                          |
-| `feature(name, options?)`      | Send a `feature` event.                                                                       |
-| `event(name, options?)`        | Send a generic `event`.                                                                       |
-| `value(name, value, options?)` | Send a `value` event carrying a numeric `value` (and optional `unit`).                        |
-| `info(name, value, options?)`  | Send an `info` event (configuration-state count).                                             |
-| `flush()`                      | Flush any buffered events immediately (idempotent).                                           |
-| `optOut()`                     | Permanently stop sending events (app-level opt-out — the app persists the choice).            |
-| `optIn()`                      | Re-enable sending after an opt-out.                                                           |
+| Method                                         | Description                                                                   |
+| ---------------------------------------------- | ----------------------------------------------------------------------------- |
+| `configure(options, owner)`                     | Configure this client once; owner must be inside the scene tree.              |
+| `view(name, params = {})`                       | Queue a `view` event with optional bounded params.                            |
+| `feature(name, params = {})`                    | Queue a `feature` event with optional bounded params.                         |
+| `event(name, params = {})`                       | Queue a generic `event` with optional bounded params.                         |
+| `value(name, amount, unit = "", params = {})`    | Queue a numeric `value` event and optional unit/params.                       |
+| `info(name, value)`                             | Queue a boolean or bounded categorical configuration-state value.              |
+| `level_view(name)`                               | Send a static level view.                                                     |
+| `progression(name)`                              | Send a static progression feature.                                           |
+| `funnel_step(funnel, step)`                      | Send a static event named `funnel.<funnel>.<step>`.                           |
+| `flush()`                                        | Flush buffered events; concurrent calls are ignored while a flush is active. |
+| `opt_out()` / `opt_in()`                         | Stop/re-enable sending in memory; the SDK persists no preference.             |
+| `close()`                                        | Clear the in-memory queue and stop this client.                               |
 
 - Use level_view for a static level view, progression for a feature, and funnel_step for a static funnel event.
 - Never use player IDs, level instance IDs, free text or runtime-generated values.
@@ -111,13 +122,15 @@ Everything the SDK accepts at the API boundary MUST conform to the wire-schema l
   SDK configuration cannot opt the app in. To populate the Performance view, instrument app
   lifecycle/operation durations and use the conventional names `app.launch_time` and `app.hang`;
   these are application-reported values, not automatic SDK events. Prefer seconds for the numeric
-  value (for example `value("app.launch_time", durationSeconds, { unit: "s" })`). The dashboard
-  displays bucketed milliseconds, and does not receive or retain the raw duration.
+  value (for example `value("app.launch_time", durationSeconds, "s")`). The dashboard displays
+  bucketed milliseconds, and does not receive or retain the raw duration. The Godot SDK exposes
+  this duration form for `app.launch_time` and `app.hang`; it has no error-event or pre-bucketed
+  duration helper.
 - `ts`: unix seconds (integer ≥ 0); a multiple of 60 in `zero_id` mode.
-- Context (`platform`, `osMajor`, `deviceClass`, `appVersion`, `locale`) MUST be supplied by the
-  SDK per the platform it runs on; the SDK MUST NOT fabricate or guess these. The server platform
-  uses `osMajor: 0`, `deviceClass: "other"` and `locale: "und"` as explicit unavailable-value
-  sentinels unless the integrator supplies coarse, non-identifying context.
+- Context (`platform`, `osMajor`, `deviceClass`, `appVersion`) MUST be supplied by the integrator
+  for the platform it runs on; the SDK MUST NOT fabricate or guess these. A device locale may be
+  supplied; only language and alpha-2 region are sent. When no region is present, `locale` is
+  omitted and the server may use Cloudflare `cf.country`.
 - Any object or field not listed in the field table MUST be rejected at `configure` / API-call
   time (no silently-dropped unknown keys).
 

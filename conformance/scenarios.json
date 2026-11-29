@@ -16,6 +16,12 @@
       "expectedRetryAfterMs": 2000
     },
     {
+      "id": "retry-408",
+      "description": "A request-timeout response is retried as a transient error.",
+      "responses": [{ "status": 408 }, { "status": 202 }],
+      "expectedAttempts": 2
+    },
+    {
       "id": "retry-5xx",
       "description": "A transient server error retries the same batch with the same key.",
       "responses": [{ "status": 503 }, { "status": 202 }],
@@ -46,7 +52,7 @@
     },
     {
       "id": "privacy-mode",
-      "description": "The Web SDK stays Zero-ID and never emits cohort identifiers.",
+      "description": "The Godot SDK stays Zero-ID and never emits cohort identifiers.",
       "expectedPrivacyMode": "zero_id",
       "forbidCohortHash": true
     },
@@ -55,6 +61,12 @@
       "description": "Requests use authenticated POSTs and valid batch.v1 payloads.",
       "responses": [{ "status": 202 }],
       "expectedMethod": "POST"
+    },
+    {
+      "id": "locale-normalization",
+      "description": "Script-aware locales normalize to language-region; locales without a region are omitted.",
+      "inputs": ["zh_Hans_CN", "sr-Latn-RS", "en"],
+      "expected": ["zh-CN", "sr-RS", null]
     }
   ]
 }
