@@ -32,7 +32,7 @@ func _initialize() -> void:
 		"platform": "linux",
 		"os_major": 0,
 		"device_class": "desktop",
-		"locale": "en-US-u-mu-celsius",
+		"locale": "zh_Hans_CN",
 		"batch_size": 5,
 		"transport": transport
 	}, parent)
@@ -46,7 +46,7 @@ func _initialize() -> void:
 	assert(payload.privacyMode == "zero_id")
 	assert(payload.events.size() == 3)
 	assert(int(payload.events[0].ts) % 60 == 0)
-	assert(payload.context.locale == "en-US")
+	assert(payload.context.locale == "zh-CN")
 	assert(not payload.events[0].has("cohortHash"))
 	client.opt_out()
 	client.event("after.opt_out")
