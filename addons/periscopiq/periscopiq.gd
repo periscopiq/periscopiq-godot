@@ -31,7 +31,7 @@ var _stopped := false
 var _busy := false
 
 func configure(options: Dictionary, request_owner: Node) -> Error:
-	if not Thread.is_main_thread():
+	if not (OS.get_thread_caller_id() == OS.get_main_thread_id()):
 		return ERR_UNAVAILABLE
 	if not _options.is_empty() or _stopped:
 		return ERR_ALREADY_IN_USE
@@ -384,7 +384,7 @@ func _diagnose(message: String) -> void:
 		push_warning("PeriscopIQ: %s." % message)
 
 func _check_main_thread() -> bool:
-	if Thread.is_main_thread():
+	if (OS.get_thread_caller_id() == OS.get_main_thread_id()):
 		return true
 	push_warning("PeriscopIQ methods must be called from the main thread.")
 	return false
