@@ -1,0 +1,10 @@
+config_version=5
+
+[application]
+
+config/name="PeriscopIQ Godot SDK sample"
+run/main_scene="res://examples/analytics_sample.tscn"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/periscopiq/plugin.cfg")

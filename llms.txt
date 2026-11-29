@@ -1,0 +1,11 @@
+# PeriscopIQ Godot SDK (periscopiq-godot)
+
+> Zero-ID Godot addon with bounded volatile batching and static level, progression and funnel helpers. Coding agents: read AGENTS.md before instrumenting an app.
+
+## Agent guide
+
+- [AGENTS.md](AGENTS.md): install, configure, naming rules, forbidden data, Zero-ID versus Cohort, and Live Tail verification
+
+## Specification
+
+- [Documentation](https://docs.periscopiq.com): PeriscopIQ product and SDK documentation
