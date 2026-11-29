@@ -10,7 +10,7 @@ func _ready() -> void:
 		"platform": "other",
 		"os_major": 0,
 		"device_class": "desktop",
-		"locale": "en",
+		"locale": OS.get_locale(),
 		"environment": "debug"
 	}
 	if analytics.configure(options, self) != OK:

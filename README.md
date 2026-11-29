@@ -65,6 +65,19 @@ Conformance scenarios are vendored in `conformance/scenarios.json`.
 
 Documentation: https://docs.periscopiq.com
 
+## Draft store-label contribution (pending legal review)
+
+The following is a draft for this SDK's contribution only; app developers must account for their
+app's complete data practices.
+
+- **Apple:** Product Interaction (and Diagnostics only when enabled); Not Linked; not used for
+  tracking; no ATT (App Tracking Transparency).
+- **Google Play:** App activity → App interactions (and Diagnostics when enabled); collected, not
+  shared.
+
+See [PeriscopIQ privacy labels](https://docs.periscopiq.com/privacy/privacy-labels/) and
+[Google Play data safety](https://docs.periscopiq.com/privacy/google-play-data-safety/).
+
 ## License
 
 MIT. See [LICENSE](LICENSE).

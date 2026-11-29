@@ -257,12 +257,14 @@ func _retry_delay(attempt: int) -> int:
 	return int(randf() * limit)
 
 func _normalize_locale(value: String) -> String:
-	var parts := value.split("-")
+	var parts := value.replace("_", "-").split("-")
 	var language := parts[0].to_lower()
 	if not _matches(language, "^[a-z]{2,3}$"):
 		return "und"
 	if parts.size() > 1 and _matches(parts[1], "^[A-Za-z]{2}$"):
 		return "%s-%s" % [language, parts[1].to_upper()]
+	if parts.size() > 2 and _matches(parts[1], "^[A-Za-z]{4}$") and _matches(parts[2], "^[A-Za-z]{2}$"):
+		return "%s-%s" % [language, parts[2].to_upper()]
 	return language
 
 func _valid_params(params: Dictionary) -> bool:
